@@ -1,21 +1,22 @@
 # StockRelay · 库存与配送协作模板
 
-用同一套库存规则完成派单、实送签收、库存核对和后续跟进。支持网页、微信小程序及 App 工程，另提供 Python、Java、JavaScript 接入代码。
+**[在线体验中文版](https://cata-lnitc.github.io/stockrelay/#zh)** · [English demo](https://cata-lnitc.github.io/stockrelay/) · [用模板创建项目](https://github.com/Cata-Lnitc/stockrelay/generate) · [English](README.md)
 
-[创建自己的模板副本](https://github.com/Cata-Lnitc/stockrelay/generate) · [下载单文件 Demo](https://github.com/Cata-Lnitc/stockrelay/releases/latest/download/StockRelay-Demo.html) · [English](README.md)
+按会员记录库存，分派配送任务，签收后按实送数量核对剩余库存。完整工作区还支持成员权限、配送片区和后续跟进。
 
-![空白工作区中的配送明细与派送清单](docs/images/workspace-zh.png)
+[![点击打开中文版，填写空白配送单](docs/images/workspace-zh.png)](https://cata-lnitc.github.io/stockrelay/#zh)
 
-## 先体验派单和签收
+## 从派单到签收
 
-下载 HTML 文件后直接打开，点击右上角「中文」。也可以下载并解压整个项目，再打开 [demo/index.html](demo/index.html)。页面从空白开始，使用自拟内容即可。
+[直接在线体验](https://cata-lnitc.github.io/stockrelay/#zh)，无需下载或登录。演示从空白页面开始，请自拟货名，不要填写个人信息。
 
-1. 选择「库存产品」，填入货物、单位、可提库存和计划数量。临时货物请切换到「其他货物」添加。
-2. 点击「确认派单」。此时库存保持原值，页面切换到接单人视角。
-3. 逐项填写实送数量。未送的填零，至少有一项送达才能确认。
-4. 点击「已配送完成」核对结果。库存产品按实送数量扣减，其他货物只记录实送。未送完的部分可安排续送。
+1. 在「库存产品」填写货名、单位、可提库存和计划数量，点「加入清单」。同一单可添加「其他货物」。派单前可以逐项修改。
+2. 点「确认派单」，页面会自动切换到接单人视角。填写实送数量，未送到的填零。「按计划补齐空白项」会保留手动填写的数量，包括零。
+3. 点「确认送达」核对库存变化。库存产品按实送数量扣减，其他货物只记实送。未送完的部分可以继续派单。
 
-离线版在一个页面内切换角色，刷新清空，不上传内容。双人独立登录、跨设备同步和权限检查需要运行完整工作区。
+演示内容仅保留在当前标签页内存中，刷新即清空。页面未接入统计工具或业务服务器。托管方 GitHub Pages [会出于安全目的记录访问 IP](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages#data-collection)。双人独立登录、跨设备同步和权限检查需要运行完整工作区。
+
+需要离线使用时，点页面底部的「保存离线版」。下载文件不包含当前输入。也可以下载项目后打开 [demo/index.html](demo/index.html)，在右上角切换语言。
 
 ## 建立自己的工作区
 

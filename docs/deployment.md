@@ -40,4 +40,13 @@ Provider settings are read by [providers.ts](../server/providers.ts). Keep messa
 
 New teams inherit [defaults](../server/defaults.json). Edit product names, units, staff permissions and review policies in the workspace once a team exists. The product catalog, bundles, area options and extra shortcuts start empty. Workflow IDs have business meaning. Changing an ID that is already used by a task requires a migration. Changing a label does not change quantity semantics.
 
-The standalone demo is a separate teaching aid for delivery math. Run `npm run package:demo` to package its HTML, CSS and JavaScript. It has no database, account service or external requests.
+## Publish just the demo
+
+The [hosted demo](https://cata-lnitc.github.io/stockrelay/) uses a separate gh-pages branch. Its root contains only index.html and an empty .nojekyll file. The project root index.html belongs to the authenticated workspace and should stay out of this branch.
+
+1. From the project root, run `npm run package:demo`. The packager reads the demo sources and MIT notice, then embeds the styles and scripts with matching Content Security Policy hashes.
+2. Take dist/offline/StockRelay-Demo.html from the build output and publish it as index.html along with .nojekyll. Use a dedicated publishing branch. Keep the source tree, credentials, tests, local storage and working data out of the site. Do not save a populated browser tab as HTML.
+3. In your repository's [Pages settings](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site), choose the root of that branch and use HTTPS. Point both README files at your own URL. Append #zh to open in Simplified Chinese.
+4. Compare the served file with your packaged HTML and check that the form starts empty. Repeat the publication step after updating demo sources. Changes to the main branch do not replace the published file automatically.
+
+The browser can download the same empty file from the live page. Form entries never become part of its URL or of the offline download. See the [privacy notes](../SECURITY.md).

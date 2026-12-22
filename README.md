@@ -1,20 +1,22 @@
 # StockRelay · 库存与配送协作
 
-**Plan a delivery, record what arrived, and reconcile stock across a team.** StockRelay keeps member balances, delivery assignments, and follow-up work in one place. A catalog item reduces stock on receipt. Extra goods travel on the same delivery and stay out of the stock ledger.
+**[Try the live demo](https://cata-lnitc.github.io/stockrelay/)** · **[中文在线体验](https://cata-lnitc.github.io/stockrelay/#zh)** · [Use this template](https://github.com/Cata-Lnitc/stockrelay/generate) · [中文指南](README.zh-CN.md) · [API guide](docs/api.md)
 
-[Use this template](https://github.com/Cata-Lnitc/stockrelay/generate) · [Download the offline demo](https://github.com/Cata-Lnitc/stockrelay/releases/latest/download/StockRelay-Demo.html) · [中文指南](README.zh-CN.md) · [API guide](docs/api.md)
+Plan a delivery, record what arrived and check the new stock balance. StockRelay tracks inventory by member and lets a team share delivery assignments and follow-up work.
 
-![Empty bilingual dispatch workspace with a product form and a delivery list](docs/images/workspace.png)
+[![Open the live StockRelay demo with a blank dispatch form and an empty delivery list](docs/images/workspace.png)](https://cata-lnitc.github.io/stockrelay/)
 
-## Try it without an account
+## Try a delivery
 
-Download the [single HTML file](https://github.com/Cata-Lnitc/stockrelay/releases/latest/download/StockRelay-Demo.html) and open it in a browser. You can also open [demo/index.html](demo/index.html) from a checkout. Switch languages in the top bar. All fields start empty.
+[Open the demo in your browser](https://cata-lnitc.github.io/stockrelay/). No download or sign-in is required. The form starts empty. Use invented item names and keep personal information out of it.
 
-1. Enter an item, unit, available stock and planned quantity. Add any extra goods separately.
-2. Assign the delivery. The page switches to the recipient's view.
-3. Enter each quantity that arrived. Review the balance and carry undelivered quantities into a follow-up dispatch.
+1. Add a stock item with its unit, available stock and planned quantity. You can include extras in the same delivery. Edit any line before assigning it.
+2. Choose **Assign delivery** to switch to the recipient's view. Record what arrived. Enter zero for anything left behind. **Fill blank quantities** copies the plan only into empty fields.
+3. Confirm receipt. Only the stock items you received reduce the balance. Carry any remaining quantities into another delivery.
 
-The demo runs in one browser tab. It makes no API calls and clears its state on reload. The full workspace supports separate team sessions.
+Entries stay in memory in this tab and clear on reload. The demo has no analytics or application server. GitHub Pages [logs visitor IP addresses for security](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages#data-collection). Separate logins and shared inventory require the full workspace.
+
+For offline use, choose **Save offline demo** at the bottom of the page. The download always starts empty. You can also open [demo/index.html](demo/index.html) from a checkout.
 
 ## Choose an integration
 
@@ -29,7 +31,7 @@ The demo runs in one browser tab. It makes no API calls and clears its state on 
 | Java | [Java 17 client](clients/java) using HttpClient and Gson |
 | Node.js and browsers | [Fetch client](clients/javascript/stockrelay.mjs) with an injectable transport |
 
-The TypeScript service owns transactions and permissions. The three clients share its [request and receipt contract](docs/api.md). The offline demo supports English and Simplified Chinese. The full workspace ships with a Chinese interface.
+The TypeScript service owns transactions and permissions. The three clients share its [request and receipt contract](docs/api.md). The web and offline demos support English and Simplified Chinese. The full workspace ships with a Chinese interface.
 
 ## Start a private workspace
 

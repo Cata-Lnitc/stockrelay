@@ -20,22 +20,40 @@
   function units(value) {
     return String(value / factor)
   }
+  // Apply steps in scaled units, keeping a fractional quantity exact.
+  function nudge(text, kind, direction, ceiling = null) {
+    const raw = String(text).trim()
+    const amount = raw ? quantity(raw, kind) : 0
+    if (amount === null || (!raw && direction < 0)) return text
+    const limit = ceiling == null ? max * factor : ceiling
+    if (direction < 0) return units(Math.max(0, amount - factor))
+    return amount >= limit ? text : units(Math.min(limit, amount + factor))
+  }
+  function fillMissing(lines, inputs) {
+    return inputs.map((value, i) => String(value).trim() ? value : units(lines[i].count))
+  }
+  function invalid(code, field, position) {
+    throw Object.assign(Error(code), { field, position })
+  }
   function round() {
     let index = 0
     let lines = []
     const snapshot = () => ({ step: steps[index], lines: lines.map(item => ({ ...item })) })
-    function add({ name, unit, kind, available, planned }) {
+    function put({ name, unit, kind, available, planned }, position) {
       if (index !== 0 || !Object.hasOwn(kinds, kind)) throw Error('state')
+      if (position != null && (!Number.isInteger(position) || !lines[position])) throw Error('state')
       name = name.trim()
       unit = unit.trim()
-      if (!name || !unit || name.length > 60 || unit.length > 10) throw Error('fields')
+      if (!name || name.length > 60) invalid('fields', 'item')
+      if (!unit || unit.length > 10) invalid('fields', 'unit')
       const key = name.normalize('NFKC').replace(/\s/g, '').toLowerCase()
-      if (lines.some(line => line.key === key)) throw Error('duplicate')
+      if (lines.some((line, i) => i !== position && line.key === key)) invalid('duplicate', 'item')
       const count = quantity(planned, kind)
       const stock = kinds[kind].tracksStock ? quantity(available, kind) : null
-      if (count === null || count <= 0 || (kinds[kind].tracksStock && stock === null)) throw Error('quantity')
-      if (stock !== null && count > stock) throw Error('over')
-      lines.push({ key, name, unit, kind, stock, count })
+      if (kinds[kind].tracksStock && stock === null) invalid('stockError', 'available')
+      if (count === null || count <= 0) invalid('quantity', 'planned')
+      if (stock !== null && count > stock) invalid('over', 'planned')
+      lines[position ?? lines.length] = { key, name, unit, kind, stock, count }
     }
     function remove(position) {
       if (index !== 0 || !Number.isInteger(position) || !lines[position]) throw Error('state')
@@ -49,10 +67,10 @@
       if (index !== 1 || !Array.isArray(actual) || lines.length !== actual.length) throw Error('state')
       const updated = lines.map((line, i) => {
         const sent = quantity(actual[i], line.kind)
-        if (sent === null || sent > line.count) throw Error('receipt')
+        if (sent === null || sent > line.count) invalid('receipt', 'actual', i)
         return { ...line, sent, left: line.count - sent, after: line.stock === null ? null : line.stock - sent }
       })
-      if (!updated.some(line => line.sent > 0)) throw Error('none')
+      if (!updated.some(line => line.sent > 0)) invalid('none', 'actual', 0)
       lines = updated
       index++
     }
@@ -62,9 +80,14 @@
         ({ key, name, unit, kind, stock: after, count: left }))
       index = 0
     }
-    return Object.freeze({ snapshot, add, remove, assign, complete, resume })
+    function update(position, entry) {
+      if (position == null) throw Error('state')
+      put(entry, position)
+    }
+    const add = entry => put(entry, null)
+    return Object.freeze({ snapshot, add, update, remove, assign, complete, resume })
   }
-  const model = Object.freeze({ round, units, kinds, steps, max })
+  const model = Object.freeze({ round, units, quantity, nudge, fillMissing, kinds, steps, max })
   if (typeof module !== 'undefined' && module.exports) module.exports = model
   else root.StockRelay = model
 })(globalThis)

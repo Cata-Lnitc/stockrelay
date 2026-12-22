@@ -3,107 +3,241 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#ffffff">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
   <title>StockRelay · Dispatch demo</title>
+  <meta name="description" content="Plan a delivery, confirm what arrived and reconcile stock. An account-free, in-memory demo of StockRelay.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='12' fill='%230c5143'/%3E%3Cpath d='m8 15 12-7 12 7-6 3.5-6-3.5-6 3.5zm0 10 6-3.5 6 3.5 6-3.5 6 3.5-12 7Z' fill='%23e3f1a0'/%3E%3Cpath d='m14 18.5 6-3.5 6 3.5v3L20 25l-6-3.5Z' fill='white'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="screen.css">
   <script defer src="flow.js"></script>
   <script defer src="screen.js"></script>
 </head>
 <body>
   <svg aria-hidden="true" class="library" xmlns="http://www.w3.org/2000/svg">
-    <symbol id="box" viewBox="0 0 24 24"><path d="M3 7 12 2l9 5v10l-9 5-9-5zm0 0 9 5 9-5M12 12v10M7.5 4.5l9 5V13"/></symbol>
-    <symbol id="tag" viewBox="0 0 24 24"><path d="M3 4h10l9 9-9 9-10-10Z"/><circle cx="8" cy="9" r="1.5"/></symbol>
+    <g id="relay"><path d="m8 15 12-7 12 7-6 3.5-6-3.5-6 3.5zm0 10 6-3.5 6 3.5 6-3.5 6 3.5-12 7Z" fill="#e3f1a0"/><path d="m14 18.5 6-3.5 6 3.5v3L20 25l-6-3.5Z" fill="#fff"/></g>
     <symbol id="plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
-    <symbol id="send" viewBox="0 0 24 24"><path d="m3 11 18-8-8 18-3-7zm7 3L21 3"/></symbol>
+    <symbol id="minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
     <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></symbol>
     <symbol id="reset-icon" viewBox="0 0 24 24"><path d="M3 4v6h6M3 10a9 9 0 1 1 1 7"/></symbol>
     <symbol id="check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
     <symbol id="remove" viewBox="0 0 24 24"><path d="M6 6l12 12M6 18 18 6"/></symbol>
-    <symbol id="lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></symbol>
-    <symbol id="list" viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="18" rx="2"/><rect x="9" y="2" width="6" height="4" rx="1"/><path d="M9 11h6m-6 5h4"/></symbol>
+    <symbol id="trash" viewBox="0 0 24 24"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15m-9 4v7m4-7v7"/></symbol>
+    <symbol id="edit" viewBox="0 0 24 24"><path d="m15 5 4 4M4 20l1-5L17 3a1.5 1.5 0 0 1 2 0l2 2a1.5 1.5 0 0 1 0 2L9 19Zm10 0h7"/></symbol>
+    <symbol id="shield" viewBox="0 0 24 24"><path d="M12 2c3 2 6 3 9 3v6c0 5-4 9-9 11-5-2-9-6-9-11V5c3 0 6-1 9-3Z"/><path d="m8 12 3 3 5-6"/></symbol>
+    <symbol id="list" viewBox="0 0 24 24"><path d="M8 5H5a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1h-3M8 11h8m-8 5h5"/><rect x="8" y="2" width="8" height="5" rx="1.5"/></symbol>
+    <symbol id="world" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4.3" ry="9.5"/><path d="M3 12h18"/></symbol>
+    <symbol id="question" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M9 9a3 3 0 1 1 5 2.2c-1.4 1-2 1.3-2 2.6m0 3.2v.1" stroke-width="2"/></symbol>
+    <symbol id="download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></symbol>
   </svg>
-  <header><div class="wrap bar">
-    <div class="brand"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="12" fill="#124e43"/><path d="m8 15 12-7 12 7-6 3.5-6-3.5-6 3.5zm0 10 6-3.5 6 3.5 6-3.5 6 3.5-12 7Z" fill="#e3f1a0"/><path d="m14 18.5 6-3.5 6 3.5v3L20 25l-6-3.5Z" fill="#fff"/></svg>StockRelay</div>
-    <div class="divider"></div><span class="label" data-i="lab">Dispatch demo</span>
-    <div class="actions"><button type="button" id="lang" lang="zh-CN">中文</button><button id="reset" type="button"><svg><use href="#reset-icon"/></svg><span data-i="reset">Reset</span></button></div>
-  </div></header>
-  <main class="wrap">
-    <section class="hero">
-      <div class="heroCopy">
-        <div class="eyebrow"><span class="dot"></span><span id="role"></span></div>
-        <h1 id="headline" tabindex="-1"></h1>
+
+  <header>
+    <div class="wrap bar">
+      <div class="brand"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="12" fill="#0c5143"/><use href="#relay"/></svg>StockRelay</div>
+      <span class="label" data-i="lab">Delivery demo</span>
+      <div class="actions">
+        <button type="button" id="help" aria-haspopup="dialog"><svg aria-hidden="true"><use href="#question"/></svg><span data-i="help">How it works</span></button>
+        <button type="button" id="lang"><svg aria-hidden="true"><use href="#world"/></svg><span id="langName" lang="zh-CN">中文</span></button>
+        <button type="button" id="reset" disabled aria-haspopup="dialog"><svg aria-hidden="true"><use href="#reset-icon"/></svg><span data-i="reset">Reset</span></button>
+      </div>
+    </div>
+  </header>
+  <main class="wrap" id="workspace">
+    <section class="heading" aria-labelledby="headline">
+      <div class="title">
+        <h1 id="headline" tabindex="-1">Plan a delivery</h1>
+        <span class="sr" id="role"></span>
         <p id="intro"></p>
       </div>
-      <svg class="route" aria-hidden="true" viewBox="0 0 464 196" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <g stroke="#48796a" stroke-width="1.15" stroke-linejoin="round">
-          <path d="m4 168 198-113 39 22L413-21M72 194l65-37 38 22 76-43m91 68 58-33-38-22 111-64M93-9l76 44m-43 22L12-9m233-2 158 91 69-40M145 205l43-24m57 29 32-19 50 28M353 13l47 27 53-30M412 183l61-35"/>
-          <path d="m0 66 59 34m-75-61 57 33 31-18-57-32m236 74 40-23m-17-91 49 29m-12 96 72-41m45 86 45-26m-93 78 29-17m-78-43 39 22"/>
-        </g>
-        <path d="m43 139 50-29c8-5 18-5 27 0l39 23m129-54 25-14c7-4 16-4 23 0l13 7q9 6 20-1l30-17" stroke="#dcf098" stroke-width="2.2" stroke-dasharray="5 7" stroke-linecap="round"/>
-        <g stroke="#dbf39c" stroke-width="2"><ellipse cx="40" cy="142" rx="10" ry="6"/><ellipse cx="399" cy="54" rx="13" ry="7"/></g>
-        <path d="M399 53q-15-16-15-25a15 15 0 0 1 30 0q0 9-15 25Z" fill="#dff39c"/><circle cx="399" cy="28" r="5.5" fill="#154c40"/>
-        <path d="m151 134 92 53 115-65-94-53Z" fill="#093e35"/>
-        <g stroke="#163f36" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
-          <path d="m144 60 86-48 73 41-85 50Z" fill="#f6fae7"/>
-          <path d="m144 60 74 43v61l-74-43Z" fill="#a5cdb9"/>
-          <path d="m218 103 85-50v62l-85 49Z" fill="#e2ebd3"/>
-          <path d="m153 73 56 32v45l-56-32zm28 16v45" stroke="#578575" stroke-width="1.4"/>
-          <path d="m144 112 74 43 85-49v10l-85 50-74-43Z" fill="#447363"/>
-          <ellipse cx="238" cy="152" rx="11" ry="15" transform="rotate(21 238 152)" fill="#183e35"/>
-          <ellipse cx="242" cy="152" rx="6.8" ry="10.1" transform="rotate(21 242 152)" fill="#bfd4b9"/>
-          <path d="m274 108 47-27 21 12 13 23v16l-47 27-34-20Z" fill="#b4d66d"/>
-          <path d="m274 108 19 11 15 22v18l-34-20Z" fill="#d3ed8d"/>
-          <path d="m293 119 49-26-21-12-47 27Z" fill="#f0faae"/>
-          <path d="m299 121 40-22 10 16-39 23Z" fill="#346655"/>
-          <path d="m280 116 10 6 10 17-20-11Z" fill="#346655"/>
-          <path d="m310 149 44-25m-39 23 5-3m26-15 5-3" stroke="#fcfbe7" stroke-width="3.5"/>
-          <ellipse cx="288" cy="146" rx="11" ry="15" transform="rotate(21 288 146)" fill="#173c34"/>
-          <ellipse cx="292" cy="146" rx="6.8" ry="10.1" transform="rotate(21 292 146)" fill="#c3d7b9"/>
-          <path d="m249 102 19-11m-19 11 8-13m-8 13 8 4" stroke="#2c6555" stroke-width="3.8"/>
-          <path d="m90 134 28-16 28 16-28 16Z" fill="#ffdcaa"/>
-          <path d="m90 134 28 16v28l-28-16Z" fill="#e79e64"/><path d="m118 150 28-16v28l-28 16Z" fill="#f6bc7a"/>
-          <path d="m102 127 27 16v10l6-4v-9l-27-16Z" fill="#fff3cd" stroke="none"/>
-          <path d="m97 155 9 5" stroke="#7c5d46"/>
-        </g>
-      </svg>
+      <ol class="progress" id="steps"></ol>
     </section>
-    <ol class="progress" id="steps"></ol>
+    <noscript>Enable JavaScript to use this demo. 请启用 JavaScript 体验演示。</noscript>
     <div class="grid">
-      <section class="card" id="editor">
-        <div class="head"><span class="square"><svg><use href="#box"/></svg></span><h2 id="editorTitle"></h2></div>
-        <form id="add" autocomplete="off">
-          <div class="tabs" id="kinds"></div>
+      <section class="panel" id="editor" aria-labelledby="editorTitle">
+        <div class="head">
+          <h2 id="editorTitle" tabindex="-1"></h2>
+          <div class="types" role="group" id="kinds"></div>
+          <button type="button" id="clear" class="text" hidden></button>
+          <button type="button" id="fill" class="text" hidden><svg aria-hidden="true"><use href="#check"/></svg><span data-i="fill"></span></button>
+        </div>
+        <form id="add" autocomplete="off" novalidate spellcheck="false">
           <div class="fields">
-            <label class="wide"><span data-i="item">Item name</span><input id="item" maxlength="60" data-placeholder="itemHint" required></label>
-            <label><span data-i="unit">Unit</span><input id="unit" maxlength="10" data-placeholder="unitHint" required></label>
-            <label id="stockField"><span data-i="stock">Available stock</span><input id="available" inputmode="numeric" data-placeholder="stockHint" required></label>
-            <label id="plannedField"><span data-i="planned">Planned quantity</span><input id="planned" inputmode="numeric" data-placeholder="plannedHint" required></label>
+            <label class="wide" for="item"><span data-i="item">Item name</span>
+              <input id="item" maxlength="60" data-placeholder="itemHint" autocapitalize="off" required>
+            </label>
+            <label for="unit"><span data-i="unit">Unit</span>
+              <input id="unit" maxlength="10" autocapitalize="off" required>
+            </label>
+            <div class="numeric" id="stockField">
+              <label for="available" data-i="stock">Available stock</label>
+              <input id="available" inputmode="numeric" data-placeholder="stockHint" required>
+            </div>
+            <div class="numeric" id="plannedField">
+              <label for="planned" data-i="planned">Planned quantity</label>
+              <input id="planned" inputmode="numeric" data-placeholder="plannedHint" required>
+            </div>
           </div>
-          <div class="addRow"><p id="advice"></p><button class="primary" type="submit"><svg><use href="#plus"/></svg><span data-i="add">Add item</span></button></div>
+          <div class="addRow">
+            <p id="advice"></p>
+            <button class="primary" type="submit" id="submit"><svg aria-hidden="true"><use id="submitIcon" href="#plus"/></svg><span id="addLabel"></span></button>
+          </div>
         </form>
         <div id="details" hidden></div>
         <div id="error" role="alert" hidden></div>
       </section>
-      <section class="card tray">
-        <div class="head"><span class="square"><svg><use href="#list"/></svg></span><h2 id="trayTitle"></h2><span class="status" id="badge"></span></div>
-        <div class="empty" id="empty">
-          <svg aria-hidden="true" viewBox="0 0 125 88" width="120" height="82">
-            <ellipse cx="64" cy="76" rx="46" ry="6" fill="#f0f3ed"/>
-            <g stroke="#538273" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" fill="#f4f9f4">
-              <path d="m31 35 32-13 31 13-31 14Z" fill="#c6decc"/><path d="m31 35 32 14v31L31 65Z" fill="#e6f0df"/><path d="m63 49 31-14v30L63 80Z"/>
-              <path d="m31 35 32 14-11 11-32-15Z" fill="#f7faeb"/><path d="m63 49 31-14 11 10-31 15Z" fill="#eff5e8"/>
-              <path d="M63 22V9m12 13 7-9M51 22l-6-8M39 63l8 4"/>
+      <section class="panel tray" id="tray" aria-labelledby="trayTitle">
+        <div class="head">
+          <h2 id="trayTitle" tabindex="-1"></h2>
+          <span id="badge" hidden></span>
+        </div>
+        <div id="empty">
+          <svg class="scene" viewBox="38 -8 580 263" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="depotRoof" x2=".4" y2="1">
+                <stop stop-color="#feffea"/><stop offset="1" stop-color="#c8ebd7"/>
+              </linearGradient>
+              <linearGradient id="truckSide" x2="0" y2="1">
+                <stop stop-color="#f1ffdf"/><stop offset="1" stop-color="#afdbc0"/>
+              </linearGradient>
+              <linearGradient id="cab" x2=".24" y2="1">
+                <stop stop-color="#e2f884"/><stop offset="1" stop-color="#abd256"/>
+              </linearGradient>
+              <linearGradient id="foliage" x2="1" y2=".4">
+                <stop stop-color="#c9f17c"/><stop offset=".45" stop-color="#74c580"/><stop offset="1" stop-color="#29946d"/>
+              </linearGradient>
+              <g id="tree">
+                <path d="M0 1 21-7l-8-4L-6-2Z" fill="#003a33" opacity=".46"/>
+                <path d="M0-17V0" stroke="#afdc95" stroke-width="3" stroke-linecap="round"/>
+                <path d="M0-44c-6 0-12 18-12 27a12 12 0 0 0 24 0C12-26 6-44 0-44" fill="url(#foliage)"/>
+                <path d="M-8-17c0-7 4-19 6-22" stroke="#ecffb9" stroke-width="1.4" fill="none" opacity=".5" stroke-linecap="round"/>
+              </g>
+              <g id="freight">
+                <path fill="#ffc97c" d="m0-11 14-7 14 7-14 7z"/><path fill="#dc8849" d="M0-11 14-4V11L0 4Z"/>
+                <path fill="#f7ac61" d="m14-4 14-7V4l-14 7Z"/><path fill="#ffedb6" d="m5-13.5 4-2 14 7v6l-4 2v-6z"/>
+                <path d="m3-4 6 3" stroke="#955632" stroke-width="1.7"/>
+              </g>
+              <g id="wheel">
+                <path d="M-5 10 3 14 9-11 1-15Q-11-18-13-4q-1 10 8 14Z" fill="#092f32"/>
+                <ellipse cx="3" cy="1" rx="10.6" ry="14.4" transform="rotate(-21 3 1)" fill="#163f3d"/>
+                <ellipse cx="3" cy="1" rx="6.4" ry="9.4" transform="rotate(-21 3 1)" fill="#b4d6bf"/>
+                <ellipse cx="2" cy="1" rx="3.3" ry="5.6" transform="rotate(-21 2 1)" fill="#4b8075"/>
+              </g>
+              <g id="bay">
+                <rect width="30" height="32" rx="1" fill="#38665f"/>
+                <rect x="2" y="2" width="26" height="30" fill="#11473f"/>
+                <path stroke="#48796b" stroke-width="1.2" d="M4 7h22M4 11h22M4 15h22M4 19h22M4 23h22M4 27h22"/>
+                <rect x="8" y="-6" width="15" height="2.5" rx="1" fill="#ffefb9"/>
+                <path fill="#cddda8" d="M-2 24h2v9h-2zm32 0h2v9h-2z"/>
+              </g>
+            </defs>
+            <g>
+              <path d="m81 197 155-76 228 116 138-70" stroke="#e5ece5" stroke-width="22" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+              <path d="m81 197 155-76 228 116 138-70" stroke="white" stroke-width="3" stroke-dasharray="12 10" fill="none" stroke-linejoin="round"/>
+              <path d="m298 89 55-26c30-15 74-17 112 2l53 26c24 12 24 23 2 36l-53 26" stroke="#4c956f" stroke-width="3" stroke-dasharray="7 9" stroke-linecap="round" fill="none"/>
+              <g opacity=".62">
+                <use href="#tree" transform="translate(326 62) scale(.78)"/><use href="#tree" transform="translate(341 65) scale(.49)"/>
+                <use href="#tree" transform="translate(575 86) scale(.74)"/><use href="#tree" transform="translate(591 88) scale(.55)"/>
+              </g>
+              <path d="M51 124 202 49l133 66-150 75Z" fill="#54765a" opacity=".21"/>
+              <path d="m64 116 141-70 133 66v6l-141 70-133-66z" fill="#468f77"/>
+              <path d="m64 116 141-70 133 66-141 70Z" fill="#82bfa0"/>
+              <path d="m64 116 133 66v6L64 122Z" fill="#347261"/>
+              <path d="m80 117 119 59 128-64-122-60Z" fill="#559880"/>
+              <!-- A loading dock, seen from the road. -->
+              <path d="M105 69 196 115v51l-91-46Z" fill="#80b7a3"/>
+              <path d="m196 115 108-54v51l-108 54Z" fill="#d4ead0"/>
+              <g transform="matrix(1 .5 0 1 105 69)">
+                <path d="M4 2v46m5-46v46m5-46v46m5-46v46m5-46v46m5-46v46m5-46v46m5-46v46m5-46v46m5-46v46m5-46v46m5-46v46m5-46v46m5-46v46m5-46v46m5-46v46m5-46v46" stroke="#5f9b8c" stroke-width=".9"/>
+                <path d="M0 3h91v4H0zm0 42h91v6H0Z" fill="#468777"/>
+                <rect x="24" y="10" width="44" height="29" fill="#105747" rx="2"/>
+                <use href="#relay" transform="translate(5 -4) scale(.86)"/>
+              </g>
+              <g transform="matrix(1 -.5 0 1 196 115)">
+                <path d="M0 2h108v6H0zm0 45h108v4H0z" fill="#8ebda0"/>
+                <use href="#bay" x="7" y="19"/><use href="#bay" x="40" y="19"/><use href="#bay" x="73" y="19"/>
+                <path d="M0 8h108v3H0Z" fill="#a4c86c"/>
+              </g>
+              <path d="M100 64 211 9l98 49v7l-112 56-97-49Z" fill="#4a857a"/>
+              <path d="M100 64 211 9l98 49-112 56Z" fill="url(#depotRoof)"/>
+              <path d="m197 114 112-56v7l-112 56Z" fill="#a9d3be"/>
+              <path d="M113 64 211 15l85 43-99 49Z" fill="#bfdec9" stroke="#eef9db" stroke-width="2"/>
+              <path d="m120 67 97-49m-88 54 97-49m-88 54 97-49m-88 53 97-49m-88 54 97-49m-88 53 97-49m-88 54 97-49m-88 53 97-49m-88 54 97-49" fill="none" stroke="#91bfaa" stroke-width="1.3"/>
+              <g transform="matrix(1 -.5 1 .5 132 63)">
+                <path d="M0 0h79v19H0zm6 28h79v19H6Z" fill="#477c72" stroke="#edf8db" stroke-width="1"/>
+                <path d="M16 0v19M32 0v19M48 0v19M64 0v19M22 28v19m16-19v19m16-19v19m16-19v19M0 9h79M6 37h79" stroke="#abdbbd" stroke-width=".9"/>
+              </g>
+              <use href="#freight" x="202" y="160"/><use href="#freight" x="230" y="145"/><use href="#freight" x="203" y="145"/>
+              <use href="#tree" transform="translate(90 125) scale(.92)"/><use href="#tree" transform="translate(110 139) scale(.66)"/>
+              <use href="#tree" transform="translate(70 148) scale(1.35)"/>
+              <g transform="translate(503 107)">
+                <ellipse rx="39" ry="18" fill="#b1dfba" opacity=".45"/><ellipse rx="27" ry="12.5" fill="none" stroke="#73b888" stroke-width="1.5"/>
+                <ellipse rx="14" ry="6.4" fill="#d2fa89"/>
+                <g class="pin">
+                  <path d="M0-2s-32-33-32-55a32 32 0 0 1 64 0C32-35 0-2 0-2Z" fill="#82b84d" transform="translate(5 -1)"/>
+                  <path d="M0-2s-32-33-32-55a32 32 0 0 1 64 0C32-35 0-2 0-2Z" fill="url(#cab)"/>
+                  <circle cy="-57" r="14.7" fill="#166453"/><path d="m-7-56 5 5 10-12" fill="none" stroke="#edffb3" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+                </g>
+              </g>
+              <use href="#tree" transform="translate(568 154) scale(1.42)"/><use href="#tree" transform="translate(591 163) scale(.89)"/>
+              <!-- Box truck. The three panels share the same ground plane. -->
+              <g transform="translate(273 84)">
+                <path d="m-2 76 64-32 144 72-65 33Z" fill="#487560" opacity=".29"/>
+                <path d="m8 53 98 49 55-27-98-49Z" fill="#153931"/>
+                <use href="#wheel" x="143" y="102"/>
+                <path d="m9 59 91 46v12L9 71Z" fill="#153931"/>
+                <path d="m6 10 59-29 95 47-59 30Z" fill="#fbfff3"/>
+                <path d="m6 10 95 48v58L6 68Z" fill="url(#truckSide)"/>
+                <path d="m101 58 59-30v58l-59 30Z" fill="#82b7a3"/>
+                <path d="M6 14l95 48m-95 1 95 48" stroke="#97c7ab" stroke-width="1.6"/>
+                <path d="M11 23v35m85 8v35" stroke="#f2ffda" stroke-width="1.4"/>
+                <g transform="matrix(1 .5 0 1 36 32)">
+                  <path d="M0 9 17-1 34 9l-9 5-8-5-8 5zm0 13 9-5 8 5 8-5 9 5-17 10Z" fill="#0c6853"/>
+                  <path d="m9 14 8-5 8 5v3l-8 5-8-5Z" fill="#7cb95d"/>
+                </g>
+                <path d="m105 73 54-27 25 13 14 28v21l-54 27-39-19Z" fill="#88b848"/>
+                <path d="m105 73 25 13 14 28v21l-39-19Z" fill="url(#cab)"/>
+                <path d="m105 73 54-27 25 13-54 27Z" fill="#f1ffac"/>
+                <path d="m130 86 54-27 14 28-54 27Z" fill="#c6e865"/>
+                <path d="m135 88 47-23 11 21-47 23Z" fill="#17554e"/>
+                <path d="m140 91 41-21 3 6-41 21Z" fill="#448478"/>
+                <path d="m110 82 17 8 10 20-27-13Z" fill="#205c51"/>
+                <path d="m109 101 7 3" stroke="#558744" stroke-width="2.5" stroke-linecap="round"/>
+                <path d="m145 128 54-27v8l-54 27Z" fill="#406553"/>
+                <path d="m149 117 11-5v5l-11 5zm35-17 11-5v5l-11 5z" fill="#fffde7"/>
+                <path d="m165 110 14-7m-14 11 14-7" stroke="#416650" stroke-width="2.4"/>
+                <use href="#wheel" x="28" y="81"/><use href="#wheel" x="120" y="126"/>
+              </g>
             </g>
           </svg>
-          <strong data-i="empty">No items yet</strong><p data-i="emptyHint">Your delivery list will appear here.</p>
+          <strong data-i="empty"></strong>
         </div>
         <ul id="lines"></ul>
-        <div class="foot"><button id="advance" class="primary"><span id="next"></span><svg><use href="#arrow"/></svg></button></div>
+        <div class="foot">
+          <button type="button" id="jump"><svg aria-hidden="true"><use href="#list"/></svg><span id="jumpLabel"></span></button>
+          <button id="advance" class="primary" type="button" disabled><span id="next"></span><svg aria-hidden="true"><use href="#arrow"/></svg></button>
+        </div>
       </section>
     </div>
-    <footer><span><svg><use href="#lock"/></svg><span data-i="privacy">Local session only. Reload to clear your entries.</span></span><span class="caption">StockRelay　/　MIT</span></footer>
-    <noscript>JavaScript is required for this local demo.</noscript>
-    <dialog id="confirmReset"><form method="dialog"><h2 data-i="resetTitle">Clear this session?</h2><p data-i="resetHint">The current draft and receipt will be lost.</p><div class="actions"><button value="cancel" data-i="cancel" autofocus>Cancel</button><button value="reset" class="primary" data-i="reset">Reset</button></div></form></dialog>
+    <div class="sr" id="live" role="status" aria-live="polite"></div>
+    <footer>
+      <span><svg aria-hidden="true"><use href="#shield"/></svg><span data-i="privacy"></span></span>
+      <a href="./" id="offline" hidden download="StockRelay-Demo.html" rel="noreferrer"><svg aria-hidden="true"><use href="#download"/></svg><span data-i="offline"></span></a>
+    </footer>
   </main>
+
+  <dialog id="guide" aria-labelledby="guideTitle">
+    <div class="head"><h2 id="guideTitle" data-i="help"></h2><button class="icon" type="button" id="closeGuide" autofocus><svg aria-hidden="true"><use href="#remove"/></svg></button></div>
+    <ol id="instructions"></ol>
+    <p class="hint"><svg aria-hidden="true"><use href="#shield"/></svg><span data-i="notice"></span></p>
+    <button type="button" class="primary" id="gotIt" data-i="gotIt"></button>
+  </dialog>
+  <dialog id="confirmReset" aria-labelledby="resetTitle" aria-describedby="resetHint">
+    <h2 id="resetTitle" data-i="resetTitle"></h2>
+    <p id="resetHint" data-i="resetHint"></p>
+    <div class="actions">
+      <button type="button" id="cancelReset" data-i="cancel" autofocus></button>
+      <button type="button" id="doReset" class="primary" data-i="reset"></button>
+    </div>
+  </dialog>
 </body>
 </html>
