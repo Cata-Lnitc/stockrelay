@@ -1,0 +1,48 @@
+{
+  "name": "StockRelay",
+  "appid": "",
+  "description": "Member inventory, delivery dispatch and follow-up for small teams.",
+  "versionName": "1.0.0",
+  "versionCode": "100",
+  "transformPx": false,
+  "vueVersion": "3",
+  "uniStatistics": {
+    "enable": false
+  },
+  "mp-weixin": {
+    "appid": "",
+    "setting": {
+      "urlCheck": true,
+      "es6": true,
+      "minified": true,
+      "postcss": true
+    },
+    "usingComponents": true,
+    "optimization": {
+      "subPackages": true
+    }
+  },
+  "app-plus": {
+    "usingComponents": true,
+    "splashscreen": {
+      "alwaysShowBeforeRender": true,
+      "autoclose": true
+    },
+    "distribute": {
+      "android": {
+        "permissions": []
+      },
+      "ios": {}
+    }
+  },
+  "h5": {
+    "title": "StockRelay · 配送工作台",
+    "router": {
+      "mode": "hash",
+      "base": "/"
+    },
+    "uniStatistics": {
+      "enable": false
+    }
+  }
+}

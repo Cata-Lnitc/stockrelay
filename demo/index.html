@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+  <title>StockRelay · Dispatch demo</title>
+  <link rel="stylesheet" href="screen.css">
+  <script defer src="flow.js"></script>
+  <script defer src="screen.js"></script>
+</head>
+<body>
+  <svg aria-hidden="true" class="library" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="box" viewBox="0 0 24 24"><path d="M3 7 12 2l9 5v10l-9 5-9-5zm0 0 9 5 9-5M12 12v10M7.5 4.5l9 5V13"/></symbol>
+    <symbol id="tag" viewBox="0 0 24 24"><path d="M3 4h10l9 9-9 9-10-10Z"/><circle cx="8" cy="9" r="1.5"/></symbol>
+    <symbol id="plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+    <symbol id="send" viewBox="0 0 24 24"><path d="m3 11 18-8-8 18-3-7zm7 3L21 3"/></symbol>
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></symbol>
+    <symbol id="reset-icon" viewBox="0 0 24 24"><path d="M3 4v6h6M3 10a9 9 0 1 1 1 7"/></symbol>
+    <symbol id="check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+    <symbol id="remove" viewBox="0 0 24 24"><path d="M6 6l12 12M6 18 18 6"/></symbol>
+    <symbol id="lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></symbol>
+    <symbol id="list" viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="18" rx="2"/><rect x="9" y="2" width="6" height="4" rx="1"/><path d="M9 11h6m-6 5h4"/></symbol>
+  </svg>
+  <header><div class="wrap bar">
+    <div class="brand"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="12" fill="#124e43"/><path d="m8 15 12-7 12 7-6 3.5-6-3.5-6 3.5zm0 10 6-3.5 6 3.5 6-3.5 6 3.5-12 7Z" fill="#e3f1a0"/><path d="m14 18.5 6-3.5 6 3.5v3L20 25l-6-3.5Z" fill="#fff"/></svg>StockRelay</div>
+    <div class="divider"></div><span class="label" data-i="lab">Dispatch demo</span>
+    <div class="actions"><button type="button" id="lang" lang="zh-CN">中文</button><button id="reset" type="button"><svg><use href="#reset-icon"/></svg><span data-i="reset">Reset</span></button></div>
+  </div></header>
+  <main class="wrap">
+    <section class="hero">
+      <div class="heroCopy">
+        <div class="eyebrow"><span class="dot"></span><span id="role"></span></div>
+        <h1 id="headline" tabindex="-1"></h1>
+        <p id="intro"></p>
+      </div>
+      <svg class="route" aria-hidden="true" viewBox="0 0 464 196" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <g stroke="#48796a" stroke-width="1.15" stroke-linejoin="round">
+          <path d="m4 168 198-113 39 22L413-21M72 194l65-37 38 22 76-43m91 68 58-33-38-22 111-64M93-9l76 44m-43 22L12-9m233-2 158 91 69-40M145 205l43-24m57 29 32-19 50 28M353 13l47 27 53-30M412 183l61-35"/>
+          <path d="m0 66 59 34m-75-61 57 33 31-18-57-32m236 74 40-23m-17-91 49 29m-12 96 72-41m45 86 45-26m-93 78 29-17m-78-43 39 22"/>
+        </g>
+        <path d="m43 139 50-29c8-5 18-5 27 0l39 23m129-54 25-14c7-4 16-4 23 0l13 7q9 6 20-1l30-17" stroke="#dcf098" stroke-width="2.2" stroke-dasharray="5 7" stroke-linecap="round"/>
+        <g stroke="#dbf39c" stroke-width="2"><ellipse cx="40" cy="142" rx="10" ry="6"/><ellipse cx="399" cy="54" rx="13" ry="7"/></g>
+        <path d="M399 53q-15-16-15-25a15 15 0 0 1 30 0q0 9-15 25Z" fill="#dff39c"/><circle cx="399" cy="28" r="5.5" fill="#154c40"/>
+        <path d="m151 134 92 53 115-65-94-53Z" fill="#093e35"/>
+        <g stroke="#163f36" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+          <path d="m144 60 86-48 73 41-85 50Z" fill="#f6fae7"/>
+          <path d="m144 60 74 43v61l-74-43Z" fill="#a5cdb9"/>
+          <path d="m218 103 85-50v62l-85 49Z" fill="#e2ebd3"/>
+          <path d="m153 73 56 32v45l-56-32zm28 16v45" stroke="#578575" stroke-width="1.4"/>
+          <path d="m144 112 74 43 85-49v10l-85 50-74-43Z" fill="#447363"/>
+          <ellipse cx="238" cy="152" rx="11" ry="15" transform="rotate(21 238 152)" fill="#183e35"/>
+          <ellipse cx="242" cy="152" rx="6.8" ry="10.1" transform="rotate(21 242 152)" fill="#bfd4b9"/>
+          <path d="m274 108 47-27 21 12 13 23v16l-47 27-34-20Z" fill="#b4d66d"/>
+          <path d="m274 108 19 11 15 22v18l-34-20Z" fill="#d3ed8d"/>
+          <path d="m293 119 49-26-21-12-47 27Z" fill="#f0faae"/>
+          <path d="m299 121 40-22 10 16-39 23Z" fill="#346655"/>
+          <path d="m280 116 10 6 10 17-20-11Z" fill="#346655"/>
+          <path d="m310 149 44-25m-39 23 5-3m26-15 5-3" stroke="#fcfbe7" stroke-width="3.5"/>
+          <ellipse cx="288" cy="146" rx="11" ry="15" transform="rotate(21 288 146)" fill="#173c34"/>
+          <ellipse cx="292" cy="146" rx="6.8" ry="10.1" transform="rotate(21 292 146)" fill="#c3d7b9"/>
+          <path d="m249 102 19-11m-19 11 8-13m-8 13 8 4" stroke="#2c6555" stroke-width="3.8"/>
+          <path d="m90 134 28-16 28 16-28 16Z" fill="#ffdcaa"/>
+          <path d="m90 134 28 16v28l-28-16Z" fill="#e79e64"/><path d="m118 150 28-16v28l-28 16Z" fill="#f6bc7a"/>
+          <path d="m102 127 27 16v10l6-4v-9l-27-16Z" fill="#fff3cd" stroke="none"/>
+          <path d="m97 155 9 5" stroke="#7c5d46"/>
+        </g>
+      </svg>
+    </section>
+    <ol class="progress" id="steps"></ol>
+    <div class="grid">
+      <section class="card" id="editor">
+        <div class="head"><span class="square"><svg><use href="#box"/></svg></span><h2 id="editorTitle"></h2></div>
+        <form id="add" autocomplete="off">
+          <div class="tabs" id="kinds"></div>
+          <div class="fields">
+            <label class="wide"><span data-i="item">Item name</span><input id="item" maxlength="60" data-placeholder="itemHint" required></label>
+            <label><span data-i="unit">Unit</span><input id="unit" maxlength="10" data-placeholder="unitHint" required></label>
+            <label id="stockField"><span data-i="stock">Available stock</span><input id="available" inputmode="numeric" data-placeholder="stockHint" required></label>
+            <label id="plannedField"><span data-i="planned">Planned quantity</span><input id="planned" inputmode="numeric" data-placeholder="plannedHint" required></label>
+          </div>
+          <div class="addRow"><p id="advice"></p><button class="primary" type="submit"><svg><use href="#plus"/></svg><span data-i="add">Add item</span></button></div>
+        </form>
+        <div id="details" hidden></div>
+        <div id="error" role="alert" hidden></div>
+      </section>
+      <section class="card tray">
+        <div class="head"><span class="square"><svg><use href="#list"/></svg></span><h2 id="trayTitle"></h2><span class="status" id="badge"></span></div>
+        <div class="empty" id="empty">
+          <svg aria-hidden="true" viewBox="0 0 125 88" width="120" height="82">
+            <ellipse cx="64" cy="76" rx="46" ry="6" fill="#f0f3ed"/>
+            <g stroke="#538273" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" fill="#f4f9f4">
+              <path d="m31 35 32-13 31 13-31 14Z" fill="#c6decc"/><path d="m31 35 32 14v31L31 65Z" fill="#e6f0df"/><path d="m63 49 31-14v30L63 80Z"/>
+              <path d="m31 35 32 14-11 11-32-15Z" fill="#f7faeb"/><path d="m63 49 31-14 11 10-31 15Z" fill="#eff5e8"/>
+              <path d="M63 22V9m12 13 7-9M51 22l-6-8M39 63l8 4"/>
+            </g>
+          </svg>
+          <strong data-i="empty">No items yet</strong><p data-i="emptyHint">Your delivery list will appear here.</p>
+        </div>
+        <ul id="lines"></ul>
+        <div class="foot"><button id="advance" class="primary"><span id="next"></span><svg><use href="#arrow"/></svg></button></div>
+      </section>
+    </div>
+    <footer><span><svg><use href="#lock"/></svg><span data-i="privacy">Local session only. Reload to clear your entries.</span></span><span class="caption">StockRelay　/　MIT</span></footer>
+    <noscript>JavaScript is required for this local demo.</noscript>
+    <dialog id="confirmReset"><form method="dialog"><h2 data-i="resetTitle">Clear this session?</h2><p data-i="resetHint">The current draft and receipt will be lost.</p><div class="actions"><button value="cancel" data-i="cancel" autofocus>Cancel</button><button value="reset" class="primary" data-i="reset">Reset</button></div></form></dialog>
+  </main>
+</body>
+</html>

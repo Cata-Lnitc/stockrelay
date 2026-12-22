@@ -1,0 +1,287 @@
+{
+  "products": [],
+  "bundles": [],
+  "operations": [
+    {
+      "id": "pickup",
+      "name": "提取存货",
+      "active": true,
+      "mode": "pickup",
+      "hint": "从会员可提库存中扣除实际提取的数量。",
+      "reason": false
+    },
+    {
+      "id": "sale",
+      "name": "新购入存",
+      "active": true,
+      "mode": "sale",
+      "hint": "填写新购数量。当场带走的部分直接交付，其余计入可提库存。",
+      "reason": false
+    },
+    {
+      "id": "gift",
+      "name": "赠送产品",
+      "active": true,
+      "mode": "gift",
+      "hint": "登记赠品数量，区分当场带走和暂存。",
+      "reason": true
+    },
+    {
+      "id": "swap",
+      "name": "换货折算",
+      "active": true,
+      "mode": "swap",
+      "hint": "按确认的数量从一种产品转到另一种产品。",
+      "reason": true
+    },
+    {
+      "id": "return",
+      "name": "原单退货",
+      "active": true,
+      "mode": "return",
+      "hint": "关联新购记录，区分退回未提库存和已交付的实物。",
+      "reason": true
+    },
+    {
+      "id": "adjust",
+      "name": "核实存量",
+      "active": true,
+      "mode": "adjust",
+      "hint": "登记核实后的可提数量。已取完填 0，未核实的品种请留空。",
+      "reason": true
+    }
+  ],
+  "channels": [
+    {
+      "id": "tel",
+      "name": "电话",
+      "active": true,
+      "importColumn": "电话邀约"
+    },
+    {
+      "id": "wx",
+      "name": "微信",
+      "active": true,
+      "importColumn": "微信邀约"
+    }
+  ],
+  "fields": [
+    {
+      "id": "address",
+      "name": "配送地址",
+      "active": true,
+      "internal": false,
+      "long": false,
+      "required": false,
+      "choices": []
+    },
+    {
+      "id": "remark",
+      "name": "服务备注",
+      "active": true,
+      "internal": false,
+      "long": true,
+      "required": false,
+      "choices": []
+    },
+    {
+      "id": "internal",
+      "name": "组长备注",
+      "active": true,
+      "internal": true,
+      "long": true,
+      "required": false,
+      "choices": []
+    }
+  ],
+  "roles": [
+    {
+      "id": "clerk",
+      "name": "协作成员",
+      "active": true,
+      "permissions": [
+        "member.read",
+        "task.read",
+        "delivery.assign"
+      ],
+      "readOnly": true
+    },
+    {
+      "id": "manager",
+      "name": "协调员",
+      "active": true,
+      "permissions": [
+        "member.read",
+        "member.private",
+        "member.write",
+        "roster.read",
+        "roster.assign",
+        "roster.export",
+        "task.read",
+        "delivery.assign"
+      ],
+      "readOnly": false
+    }
+  ],
+  "rolesDefault": "clerk",
+  "taskStates": [
+    {
+      "id": "assigned",
+      "name": "待联系",
+      "active": true,
+      "open": true,
+      "contacted": false,
+      "decline": false
+    },
+    {
+      "id": "booked",
+      "booksVisit": true,
+      "name": "已约",
+      "active": true,
+      "open": false,
+      "contacted": true,
+      "decline": false
+    },
+    {
+      "id": "later",
+      "name": "改期",
+      "active": true,
+      "open": false,
+      "contacted": true,
+      "decline": false
+    },
+    {
+      "id": "no",
+      "name": "谢绝本次",
+      "active": true,
+      "open": false,
+      "contacted": true,
+      "decline": false
+    },
+    {
+      "id": "stop",
+      "name": "撤回本渠道许可",
+      "active": true,
+      "open": false,
+      "contacted": true,
+      "decline": true
+    },
+    {
+      "id": "cancel",
+      "name": "取消分派",
+      "active": true,
+      "open": false,
+      "contacted": false,
+      "decline": false
+    }
+  ],
+  "categories": [
+    {
+      "id": "fresh",
+      "name": "暂缓联系",
+      "active": true,
+      "all": [
+        "recent"
+      ],
+      "any": [
+        "low",
+        "frequent",
+        "soon"
+      ],
+      "assignable": false
+    },
+    {
+      "id": "deliver",
+      "name": "安排配送",
+      "active": true,
+      "all": [
+        "entitled",
+        "soon"
+      ],
+      "any": [],
+      "assignable": false
+    },
+    {
+      "id": "invite",
+      "name": "邀约复核",
+      "active": true,
+      "all": [
+        "eligible",
+        "low"
+      ],
+      "any": [],
+      "assignable": true
+    },
+    {
+      "id": "check",
+      "name": "核实余量",
+      "active": true,
+      "all": [],
+      "any": [
+        "due"
+      ],
+      "assignable": false
+    },
+    {
+      "id": "watch",
+      "name": "库存跟进",
+      "active": true,
+      "all": [],
+      "any": [
+        "low",
+        "frequent"
+      ],
+      "assignable": false
+    }
+  ],
+  "thresholds": {
+    "at": "18:00",
+    "low": 0,
+    "home": 5,
+    "window": 30,
+    "orders": 2,
+    "cooldown": 3,
+    "deliveryCooldown": 1,
+    "fresh": 30
+  },
+  "rules": {
+    "required": [
+      "low"
+    ]
+  },
+  "importRules": {
+    "approved": "已核",
+    "allowed": "同意",
+    "denied": [
+      "拒绝",
+      "已撤回",
+      "待核"
+    ]
+  },
+  "reviewFilters": [
+    {
+      "id": "stock",
+      "name": "低存量",
+      "fact": "low",
+      "active": true
+    },
+    {
+      "id": "empty",
+      "name": "已取完",
+      "fact": "zero",
+      "active": true
+    },
+    {
+      "id": "unconfirmed",
+      "name": "家中待核",
+      "fact": "due",
+      "active": true
+    },
+    {
+      "id": "repeat",
+      "name": "购买频繁",
+      "fact": "frequent",
+      "active": true
+    }
+  ]
+}

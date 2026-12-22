@@ -1,0 +1,79 @@
+{
+  "addressField": "address",
+  "areas": [],
+  "delivery": {
+    "pending": {
+      "id": "pending",
+      "name": "待派送"
+    },
+    "done": {
+      "id": "delivered",
+      "name": "已配送完成"
+    },
+    "cancel": {
+      "id": "cancelled",
+      "name": "已取消"
+    },
+    "reversed": {
+      "id": "reversed",
+      "name": "已冲正，待核查"
+    }
+  },
+  "visit": {
+    "pending": {
+      "id": "unverified",
+      "name": "待核到场"
+    },
+    "arrived": {
+      "id": "arrived",
+      "name": "已到场"
+    },
+    "missed": {
+      "id": "missed",
+      "name": "已约未到"
+    },
+    "closed": {
+      "id": "closed",
+      "name": "跟进结束"
+    }
+  },
+  "channels": {
+    "invite": {
+      "id": "invite",
+      "name": "邀约提醒",
+      "message": "有新的邀约任务"
+    },
+    "delivery": {
+      "id": "delivery",
+      "name": "待派送",
+      "message": "有新的配送任务"
+    },
+    "follow": {
+      "id": "follow",
+      "name": "已约未到",
+      "message": "有新的到场跟进任务"
+    }
+  },
+  "deliveryOperation": "pickup",
+  "historyLength": 8,
+  "foregroundSeconds": 5,
+  "messageQueueSeconds": 10,
+  "maxProducts": 80,
+  "otherGoods": {
+    "maxPresets": 16,
+    "maxQuantity": 1000000,
+    "decimalPlaces": 3,
+    "maxUnit": 12,
+    "maxSpec": 80,
+    "presets": [],
+    "units": [
+      "件",
+      "份",
+      "箱",
+      "包",
+      "个",
+      "组"
+    ]
+  },
+  "maxAreas": 200
+}

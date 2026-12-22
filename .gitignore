@@ -1,0 +1,35 @@
+# Local data, secrets and provisioning
+.env
+.env.*
+!.env.example
+.local/
+runtime/
+data/
+*.pem
+*.key
+*.sqlite*
+*.pgdata*
+*.xlsx
+*.csv
+*.log
+*.zip
+*.keystore
+*.jks
+*.p12
+*.mobileprovision
+project.private.config.json
+# Dependencies and builds
+node_modules/
+dist/
+unpackage/
+src/static/
+target/
+build/
+*.class
+__pycache__/
+.venv/
+*.py[cod]
+*.tsbuildinfo
+.idea/
+.vscode/
+.DS_Store
